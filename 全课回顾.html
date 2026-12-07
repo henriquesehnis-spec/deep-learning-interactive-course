@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>深度学习 · 全课回顾</title>
+  <style>
+    :root {
+      --paper: #fffdf9;
+      --card: #ffffff;
+      --line: #d7ddea;
+      --ink: #172139;
+      --muted: #475569;
+      --input: #0e7490;
+      --weight: #b45309;
+      --forward: #384fc7;
+      --grad: #c2410c;
+      --input-bg: #eaf7fb;
+      --weight-bg: #fff4e5;
+      --forward-bg: #eef1ff;
+      --grad-bg: #fff0e8;
+    }
+    * {box-sizing: border-box}
+    body {margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 "Microsoft YaHei",system-ui,sans-serif}
+    header, main, footer {max-width: 1260px; margin: auto; padding-inline: clamp(16px,4vw,54px)}
+    header {display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 14px 8px}
+    header strong {font-size: 19px; color: var(--forward)}
+    main {padding-block: 4px 14px}
+    footer {padding-block: 2px 15px; color: var(--muted); font-size: 14px}
+    nav, .controls, .actions, .flow, .top {display: flex; gap: 8px; align-items: center; flex-wrap: wrap}
+    nav {margin-bottom: 14px}
+    button, select {font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 6px 11px}
+    button {cursor: pointer}
+    button:hover:not(:disabled) {border-color: var(--forward)}
+    button:focus-visible, select:focus-visible, summary:focus-visible {outline: 2px solid var(--forward); outline-offset: 3px}
+    button:disabled {opacity: .45; cursor: default}
+    .on, .action, [aria-current="step"] {background: var(--forward); color: white; border-color: var(--forward)}
+    .eyebrow {font-size: 14px; font-weight: 700; color: var(--forward)}
+    h1 {margin: 0; font-size: clamp(24px,3.4vw,39px); line-height: 1.25}
+    h2 {margin: 0; font-size: 22px}
+    h3 {margin: 0; font-size: 17px}
+    #intro {margin: 7px 0 12px}
+    #lab {display: grid; gap: 8px; padding: 13px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 13px}
+    #lab p {margin: 0}
+    .node {flex: 1 1 110px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 10px; color: var(--forward); background: var(--forward-bg)}
+    .node small, .node b {display: block}
+    .node b {font-size: 20px}
+    .node.input {color: var(--input); background: var(--input-bg)}
+    .node.weight {color: var(--weight); background: var(--weight-bg)}
+    .node.grad {color: var(--grad); background: var(--grad-bg)}
+    .arrow {color: var(--forward); font-weight: bold}
+    .formula, .metric {padding: 6px 10px; border-radius: 8px; overflow-wrap: anywhere}
+    .formula {font: 650 19px/1.45 "Cambria Math","Microsoft YaHei",sans-serif; background: var(--forward-bg); color: var(--forward)}
+    .metric {background: var(--grad-bg); color: #9a3412; border-left: 3px solid var(--grad)}
+    .subtle {color: var(--muted); font-size: 15px}
+    .note {border-left: 3px solid var(--forward); background: var(--forward-bg); padding: 6px 10px; border-radius: 6px}
+    .figure, .duo {display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 13px; align-items: start}
+    .figure > div, .duo > div {display: grid; gap: 7px; min-width: 0}
+    .figure svg {width: 100%; height: auto; display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 9px}
+    .figure svg text {font-family: "Microsoft YaHei",system-ui,sans-serif}
+    .bar-list {display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 4px 10px}
+    .track {height: 11px; background: var(--forward-bg); border-radius: 8px}
+    .bar {display: block; height: 100%; border-radius: 8px; background: var(--forward)}
+    .table-wrap {overflow-x: auto; max-width: 100%}
+    table {border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums}
+    th, td {padding: 4px 7px; border-bottom: 1px solid var(--line); text-align: left}
+    thead th {background: var(--forward-bg); color: var(--forward)}
+    .weight-table thead th {background: var(--weight-bg); color: var(--weight)}
+    .weight-table td {white-space: nowrap}
+    .review-map {display:grid;grid-template-columns:minmax(0,1fr) repeat(5,auto minmax(0,1fr));gap:6px;align-items:center;text-align:center}
+    .review-map .map-phase {grid-row:1;padding:4px 6px;border-top:2px solid currentColor;border-radius:5px;font-size:14px}
+    .review-map .map-step, .review-map .arrow {grid-row:2}
+    .map-phase.forward {grid-column:1/4;color:var(--input);background:var(--input-bg)}
+    .map-phase.training {grid-column:5/10;color:var(--grad);background:var(--grad-bg)}
+    .map-phase.validation {grid-column:11;color:#08766a;background:#e7f6ef}
+    .map-step {--station:var(--forward)}
+    .map-step.input {--station:var(--input)}
+    .map-step.grad {--station:var(--grad)}
+    .map-step.weight {--station:var(--weight)}
+    .map-step.validation {--station:#08766a}
+    .map-step button {width:100%;color:var(--station);border-color:color-mix(in srgb,var(--station) 40%,white)}
+    .map-step button.on {background:var(--station);border-color:var(--station);color:white}
+    .actions, .top {justify-content: space-between}
+    .actions {margin-top: 8px}
+    .actions > div {display: flex; gap: 8px}
+    #deeper {margin-top: 9px}
+    summary {cursor: pointer; color: var(--forward); font-weight: 650}
+    #detail {margin: 5px 0 0}
+    #pages {margin: 7px 0 0}
+    dialog {width: min(820px, calc(100vw - 28px)); max-height: 86vh; padding: 16px 20px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); background: var(--card)}
+    dialog::backdrop {background: #17213988}
+    #notes details {border-top: 1px solid var(--line); padding: 6px 0}
+    #notes p {margin: 4px 0 1px}
+    @media (max-width: 700px) {
+      .figure, .duo {grid-template-columns: minmax(0,1fr)}
+      .arrow {display: none}
+      .review-map {display:flex;justify-content:center;flex-wrap:wrap}
+      .review-map .map-phase {flex:1 1 29%}
+      #lab {padding: 11px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>深度学习 · 全课回顾</strong>
+    <button type="button" id="catalog">全课 34 页索引</button>
+  </header>
+  <main>
+    <nav id="chapters" aria-label="四段复习导航"></nav>
+    <div class="eyebrow" id="tag"></div>
+    <h1 id="title" tabindex="-1"></h1>
+    <p id="intro"></p>
+    <section id="lab" aria-label="当前步骤实验"></section>
+    <details id="deeper">
+      <summary>展开原理与公式</summary>
+      <p id="detail"></p>
+    </details>
+    <p class="subtle" id="pages"></p>
+    <div class="actions">
+      <label>定位步骤 <select id="jump"></select></label>
+      <div>
+        <button type="button" id="back">← 上一步</button>
+        <button type="button" class="action" id="next">下一步 →</button>
+      </div>
+    </div>
+  </main>
+  <footer>《深度学习：从一次预测到一次学习》课后离线回顾 · 南开大学计算机学院</footer>
+  <dialog id="index" aria-labelledby="index-title">
+    <div class="top">
+      <h2 id="index-title">全课知识索引</h2>
+      <button type="button" id="closeIndex">返回讲解</button>
+    </div>
+    <p>展开页名可回看对应页面的课堂讲稿。</p>
+    <div id="notes"></div>
+  </dialog>
+  <script>
+const $ = id => document.getElementById(id);
+const chapters = [
+  ['第一段 · 表示与前向', 0],
+  ['第二段 · 损失与分类求导', 4],
+  ['第三段 · 梯度与反向传播', 6],
+  ['第四段 · 正则化与验证迁移', 9]
+];
+const lessons = [
+  ['一个阈值单元怎样做决定？', 'MCP 与神经元', '把两个开关当成两份输入。两条边的权重都是 1。先猜只有一路打开时，输出会是多少。', 'MCP 用加权求和与阈值判断模拟神经元的基本计算。现代单元把偏置 b 加到加权和里，再用激活函数得到输出。', '6–8'],
+  ['多一层，为什么能解开异或？', '感知机与 XOR', '依次换四组输入。输入相同归为 0，输入不同归为 1。', '异或的两类点各占方形的一条对角线，一条直线分不开。两个 ReLU 分别保留 x₁−x₂ 和 x₂−x₁ 的正部，相加得到两输入之差的绝对值。', '9–11'],
+  ['激活函数放在哪里？', '激活与分层表示', '让相同的加权和经过三个非线性函数。比较输出和反向传播时会用到的斜率。', 'Sigmoid 在很大或很小的输入处趋于饱和。Tanh 的输出跨过零。ReLU 保留正输入，负输入输出零。多层非线性单元可以组合出更复杂的特征。', '5、12'],
+  ['跟着一份输入走到类别概率', '前向传播与 Softmax', '沿网络展开两个隐藏值、三个类别分数和三个概率。再改变第一项输入，看看哪些数会跟着变。', '输入层传数。隐藏层用加权和与 ReLU 得到 h₁、h₂。输出层算出分数 z₁、z₂、z₃，依次对应数字 1、7、9。Softmax 对分数取指数，再除以三个指数的总和，得到概率 p₁、p₂、p₃。', '3、13–14'],
+  ['为什么答对了仍然有损失？', '均方误差与交叉熵', '比较模型给正确答案 51% 和 99% 时的损失。再切到连续数值预测，看三次误差怎样合成均方误差。', '多分类交叉熵 L=−Σyᵢ ln pᵢ。正确答案的标签是 1，其他是 0。均方误差先把每次误差平方，再取平均。分类还可按任务选择二元交叉熵或多类间隔损失。', '15–18'],
+  ['求导的位置改变，答案也改变', '对概率与对分数求导', '正确答案是数字 1。对比给正确类别 34% 或 10% 的两组概率，切换求导位置，再微调 z₁ 看损失。', '把概率 p 当作交叉熵的输入时，∂L/∂pᵢ=−yᵢ/pᵢ。分数 z 先经 Softmax 改变一组概率，最后得到 ∂L/∂zᵢ=pᵢ−yᵢ。训练时真实标签已给定。', '19–22'],
+  ['八权重网络，正向算一次', '两输入 · 两隐藏 · 两输出', '切回连续数值预测。固定输入 (1, 0.5)、目标 (0.75, 0.25)，顺着加权和、Sigmoid 和 MSE 逐步算。', '八条边的权重依次为 (1, −1, −2, 2, 1, −1, −1, 1)，偏置取零。两个隐藏值和两个输出都是 0.5。两个输出的 MSE 等于两项平方误差和的一半，初始损失是 0.0625。', '26'],
+  ['一条早期连接收到几份梯度？', '链式法则与路径汇聚', 'w₅ 只通过第一个输出影响损失，w₁ 则有两条路。分别查两路贡献，再合起来。', '同一路径上的局部导数相乘，分叉路径的贡献相加。两输出时 ∂L/∂w₁ = (w₅δ₁ + w₆δ₂) · h₁(1−h₁) · x₁。三个输出时，三项平方误差取平均，损失对输出的偏导带有 2/3。', '25、27–29、32'],
+  ['八个权重沿梯度一起走一步', '梯度下降与参数更新', '先选学习率，再从同一组梯度出发更新八条边。用新的权重重新前传，核对损失。', '每个新权重等于更新前权重减去学习率乘该权重的梯度。学习率为零时参数不动。两次使用相同输入与目标，才能比较这次更新带来的变化。', '23–24、30–31'],
+  ['这一次学好，能说明下次也好吗？', '验证集、过拟合与 L2', '揭开留出集成绩，判断选哪次训练的模型。再用手写数字实验和 L2 代价算例解释为什么。', '前面算的是单个样本的损失。训练通常把一批 N 个样本的损失取平均，再加上 R(W)=λ∑wᵢ²。用验证集选模型和超参数，最终测试集留作最后评价。', '33–34'],
+  ['换一个任务，哪些问题还要问？', '迁移到新任务', '先选择应用。说清输入、要学的目标以及用什么证据验收。', '同一套表示、前向计算、损失、更新和验证思路可以迁移。结构和训练目标随任务而变，验证时要用符合使用条件的未见数据。', '34'],
+  ['请从一份新数据讲起', '全课知识地图', '从表示到验证，按顺序复述一次预测和一次训练。点选任一站，核对变化的量和固定的量。', '前向推理可以停在预测。训练还需要设定目标、算损失与梯度，再更新参数。独立验证使用未参与训练的数据，评估期间固定模型参数。', '1–34']
+];
+const notes = [["01","深度学习：从一次预测到一次学习","在魔药工坊，原料、黄铜阀、火种、水晶和试药杯分别对应输入、权重、偏置、激活函数和预测。拖动或滚轮能调阀。保持原料不变，先开火看预测，再对照订单。点溯源时青色表示调大，红色表示调小。调阀后用同一份原料再炼一次。"],["02","魔药炼金工坊：逆流纪元","首次进入每一关，先读任务卡，顶栏问号可重新打开。学徒试炼走完开火、对照、溯源、调阀复验。点溯源后看上路阀门提示，青色建议调大，红色建议调小。冰封水晶关里，溯源和换入 ReLU 的顺序可以交换。还可探索异或、链式法则、八阀反传、Softmax、学习率与权重约束，或进入自由沙盒。"],["03","一张图看懂预测与训练","沿蓝线从输入看起。隐藏层组合信息，输出层给三个类别算分，Softmax 再把三个分数换为概率。点到训练，先让同一个真实标签和模型预测会合，算一次损失。再沿橙线看反向求梯度，以及更新后重新预测。"],["04","神经网络的发展遇到了哪三个问题？","先问一个单元能算什么，再问连接如何从样本里学，最后问多层网络的早期连接怎样得到训练信号。先用两张真实笔迹看看让模型自己学特征有什么意义。"],["05","同样是 7，为什么要让机器自己学特征？","先让人工规则判断两张真实的 7。顶部连续四个深色像素才算 7，笔迹 B 只有三个，因此被漏判。切到端到端后比较像素和两层激活，颜色越深响应越强。两张笔迹的余弦相似度约从 84% 到 93% 再到 95%，最后均预测为 7。"],["06","一个生物神经元怎样传递信号？","沿生物神经元的信号路径逐段观察。青色树突对应输入 x，蓝色胞体和轴突分别对应加权求和与激活输出，琥珀色突触对应连接权重 w。"],["07","一个神经元怎样算出传给下一层的数？","看笔画输入时，先问加长横笔后会传 0 还是 1。操作后核对横笔贡献从 0.20 增到 0.36，合计从 −0.10 变为 0.06。再切到 MCP，调节开关和门槛。通式解释输入、权重、偏置和激活。"],["08","刻画神经元功能的数学模型","神经元接收上一层传来的 a₁、a₂ 到 aₙ。每项乘自己的权重，加总得到 In，有偏置时在这里加上 b。激活函数 g 把 In 换成 Out。Out 可以送往下一层的多个单元。"],["09","感知机猜错一次，分界线怎样调整？","四个点是四条开关记录，只有都开才该亮。调整前只开 A 和只开 B 都猜错，答对 2 / 4。把灭编码为 −1，学习率取 0.5，用只开 A 的错例按 w←w+ηyx、b←b+ηy 更新。答对增加到 3 / 4，只开 B 因 z = 0 仍猜亮。"],["10","为什么一条直线分不开异或的四个点？","恰好开一个才亮。请找出每条试线分错的点，再连接同类的两点。两条对角线共用中点，因此分不开。用两只带激活的隐藏单元，下一页试着绕开这个限制。"],["11","两只 ReLU，怎样分开异或？","让两个隐藏单元分别算相反的差，再各自把负数变为零。输入不同时，只会有一条支路输出一。现在关掉 ReLU，同样两条差相加全变成零。留意连线和输入都一样，差别来自中间的非线性。"],["12","为什么需要激活函数？","先看 z=1 时三条曲线的光点和短虚线。光点是送到下一层的输出，短虚线斜率影响往回传的梯度，灰竖线表示共同输入。再拖到零点，检查 ReLU 的折角。下一页把观察范围从一个神经元转向整组类别分数。"],["13","多分类怎么把分数变成概率？（Softmax）","对三个类别分数 z₁、z₂、z₃ 分别取指数。指数总为正，还会放大高低分的相对差距。再用同一个总和归一化，得到 p₁、p₂、p₃，三项加起来等于 1。只提高数字 7 的分数，观察别的类别概率如何改变。接着把 Softmax 放回完整的前向网络。"],["14","沿网络算一次预测","沿横笔和斜笔两项输入走过隐藏层、输出层和 Softmax。每一阶段都可以改变横笔强度，并检查图上结果及右侧代入过程。预测算完后，下一个问题是怎样衡量它和目标的差距。"],["15","损失函数有什么用？","先用标签和预测讲损失的作用。接下来先看回归任务常用的均方误差，再看多分类常用的交叉熵，并推导分类输出端的梯度。"],["16","三次预测错了多少，怎样合成一个数？","保持同三个实测点和预测点不动。先看竖线的方向，三个误差是 −1、0、1，直接取平均会抵消。再看由两条非零误差得到的方块，平方变成 1、0、1。三项加起来除以 3，因此 MSE 是 2/3。"],["17","哪条直线让均方误差更小？","给同一批三次观测试几条直线，比较平均平方误差。手动只适合少量参数。接着先看分类的交叉熵，再学怎样用梯度下降自动找更好的参数。"],["18","猜错一个数字，交叉熵怎样计算？","观察正确答案是数字 1 时，p₁ 改变怎样移动 −ln(p₁) 曲线上的位置。固定标签，拖到 0.05 并代入运算。下一页试试轻推一个类别分数，观察损失反应。"],["19","知道损失以后，怎么知道该改哪个分数？","选一个类别分数，微调 +0.01 看看反应。固定其余分数，比较提高数字 1 与提高数字 7 对交叉熵的影响。再分清损失对概率和损失对原始分数的偏导。"],["20","损失怎样随正确答案的概率改变？","先看损失和概率这一段。本例的损失只有 −ln p₁，斜率是 −1/p₁。在 0.34 处约 −2.94，预测概率加到 0.35 后重新算损失，看实际降幅与局部估计怎样接近。"],["21","只动一个类别分数，损失为什么反向变化？","正确答案是数字一。分别用商法则求 ∂p₁/∂z₁ 和 ∂p₁/∂z₂，再乘 ∂L/∂p₁ = −1/p₁。每个类别分数的梯度是 ∂L/∂zᵢ = pᵢ − yᵢ，即预测概率减去真实标签。随后用反向传播把这份梯度传回前面各层的权重。"],["22","提高哪个分数，损失会变小？","比较正确类别概率为 34% 和 10% 的两组预测。用 pᵢ−yᵢ 判断分数微调的方向，再用 +0.01 验证。当模型自信地猜错，数字 1 和 7 的梯度从 −0.66、+0.46 变为 −0.90、+0.70，这两路的修正信号更强。"],["23","梯度下降算法","点击算梯度，比较灰色上升方向和珊瑚橙色更新方向。对可微损失，非零梯度指向局部最快上升，所以要朝反方向迈小步。再点更新权重，看损失变化。"],["24","同一个梯度，学习率如何改变下一步？","学习率分别是 0.1、0.5 和 1.1，三条轨迹从 w=0 出发。第一步起点梯度都是 −4。代入 w新=w旧−学习率×梯度，得到 0.4、2 和 4.4。看几轮后谁靠近谷底、谁反复跨过而离谷底越来越远。"],["25","反向传播经过每一步为什么要乘？","固定 x=1、b=0、y=3/4 和 w=0，依次算 z=0、o=1/2、L=1/32。轻推权重，观察三个局部比例怎样接力。逐段回传填入 −1/4、1/4、1，总梯度为 −1/16。"],["26","八权重网络的前向传播与损失","从三分类切回连续数值预测。输出用 Sigmoid，损失用两个输出的 MSE，等于两项平方误差和的一半。In 是加权和，Out 是激活后的输出。输入 (1, 1/2)，各层加权和都是零，四个激活值都是 1/2，损失为 1/16。"],["27","从损失倒推出输出层的四个权重","请选 w₅ 到 w₈ 中的一条。先从图上找到输出的加权和、Sigmoid 和损失，再对三条公式分别求导并代入。"],["28","为什么早一层的梯度要用到后一层的权重？","沿两条支路分别写出五个局部导数的乘积。提取共同的隐藏层斜率和输入，经过第一个、第二个输出的两项分别乘对应的路径权重 w₅ 和 w₆。"],["29","算出两条路径的贡献，再求四个输入侧梯度","在网络图上找到各条线实际的权重。分别乘支路权重、输出变化率、隐藏层斜率和输入，再把两路贡献相加。"],["30","用同一轮梯度同时更新八个权重","所有新权重使用同一次反传得到的梯度。先猜所选权重的增减方向，再同步更新八条边。下一步代入新网络验证损失。"],["31","更新后再预测一次，损失确实变小了吗？","在相同的输入和目标下，对照两组权重和输出。沿新网络重新求出隐藏值、输出和损失，验证这一步是否降低了本样本的损失。"],["32","扩展到三输出网络：隐藏节点反传要加几项？","三个输出的平方误差取平均，分母给出 1/3。只对 oⱼ 求偏导时，另两项固定，平方求导给出 2，得到 ∂L/∂oⱼ = (2/3)(oⱼ−yⱼ)。每条回到 h₁ 的支路分别乘 w₇、w₈、w₉，再把三项加起来。"],["33","防止死记硬背：什么是权重约束（正则化）？","先比较平滑拟合和追着噪声的拟合。把前面的单样本反传推广到 N 个样本，先求这一批的平均数据损失，再加 L2 权重代价。用两个平均损失相同的候选检验 λ 的作用，再看真实验证结果。"],["34","怎样判断模型学到了可以迁移的规律？","手写数实验在第 48 轮取得最低验证损失，此后训练损失继续下降而验证损失回升。知识地图依次回顾表示、预测、目标、求导、更新、验证，点击每站区分发生变化与保持不变的量。可下载带 34 页索引的离线回顾。"]];
+
+const weight = [1, -1, -2, 2, 1, -1, -1, 1];
+const input = [1, 0.5];
+const target = [0.75, 0.25];
+const classDigits = [1, 7, 9];
+const subscripts = '₁₂₃₄₅₆₇₈';
+const wName = index => 'w' + subscripts[index];
+const minus = value => String(value).replace(/-/g, '−');
+const fmt = (value, digits = 4) => minus(value.toFixed(digits));
+const sigmoid = value => 1 / (1 + Math.exp(-value));
+
+function softmax(z) {
+  const max = Math.max(...z);
+  const exp = z.map(value => Math.exp(value - max));
+  const sum = exp.reduce((a, b) => a + b, 0);
+  return exp.map(value => value / sum);
+}
+
+function network(w) {
+  const h = [sigmoid(w[0] * input[0] + w[2] * input[1]), sigmoid(w[1] * input[0] + w[3] * input[1])];
+  const o = [sigmoid(w[4] * h[0] + w[6] * h[1]), sigmoid(w[5] * h[0] + w[7] * h[1])];
+  const residual = o.map((value, i) => value - target[i]);
+  const delta = o.map((value, i) => residual[i] * value * (1 - value));
+  const paths = [w[4] * delta[0], w[5] * delta[1]];
+  const dh = [
+    (paths[0] + paths[1]) * h[0] * (1 - h[0]),
+    (w[6] * delta[0] + w[7] * delta[1]) * h[1] * (1 - h[1])
+  ];
+  const gradient = [input[0] * dh[0], input[0] * dh[1], input[1] * dh[0], input[1] * dh[1],
+    h[0] * delta[0], h[0] * delta[1], h[1] * delta[0], h[1] * delta[1]];
+  return {h, o, delta, paths, gradient, loss: (residual[0] ** 2 + residual[1] ** 2) / 2};
+}
+const base = network(weight);
+const state = {
+  a: 1, b: 0, threshold: 2, xor: 1, z: 0, x: .5, layer: 0, loss: 4,
+  grad: 0, forecast: 0, delta: 0, forward: 0, path: 0, three: 0, eta: 1, updated: 0,
+  valid: 0, lambda: 0, task: -1, map: 0
+};
+
+function button(label, key, value, pressed) {
+  const aria = pressed === undefined ? '' : ' aria-pressed="' + pressed + '"';
+  return '<button type="button" data-key="' + key + '" data-value="' + value + '"' +
+    (pressed ? ' class="on"' : '') + aria + '>' + label + '</button>';
+}
+const controls = (...items) => '<div class="controls">' + items.join('') + '</div>';
+const switcher = (items, key, values = items.map((_, i) => i)) =>
+  controls(...items.map((label, i) => button(label, key, values[i], state[key] === values[i])));
+const node = (label, value, role = 'forward') =>
+  '<div class="node ' + role + '"><small>' + label + '</small><b>' + value + '</b></div>';
+const flow = (...nodes) => '<div class="flow">' + nodes.join('<span class="arrow" aria-hidden="true">→</span>') + '</div>';
+const result = text => '<p class="metric">' + text + '</p>';
+const formula = text => '<p class="formula">' + text + '</p>';
+const caption = text => '<p class="subtle">' + text + '</p>';
+const figure = (image, detail) => '<div class="figure">' + image + '<div>' + detail + '</div></div>';
+const row = (cells, tag) => '<tr>' + cells.map(cell => '<' + tag + '>' + cell + '</' + tag + '>').join('') + '</tr>';
+const table = (head, rows, className = '') => '<table class="' + className + '"><thead>' + row(head, 'th') +
+  '</thead><tbody>' + rows.map(cells => row(cells, 'td')).join('') + '</tbody></table>';
+const tuple = (values, digits) => '(' + values.map(value => fmt(value, digits)).join(', ') + ')';
+
+function bars(p) {
+  return '<div class="bar-list">' + p.map((value, i) =>
+    '<span>数字 ' + classDigits[i] + ' · p' + subscripts[i] + '</span>' +
+    '<div class="track" aria-hidden="true"><i class="bar" style="width:' + (100 * value) + '%"></i></div>' +
+    '<b>' + fmt(value * 100, 1) + '%</b>').join('') + '</div>';
+}
+
+function netDrawing(mode, stage) {
+  const points = [[55, 54], [55, 157], [255, 54], [255, 157], [455, 54], [455, 157]];
+  const edges = [[0, 2], [0, 3], [1, 2], [1, 3], [2, 4], [2, 5], [3, 4], [3, 5]];
+  const focus = mode === 'path' ? [[4], [0, 4], [0, 5], [0, 4, 5]][stage] :
+    [[], [0, 1, 2, 3], [4, 5, 6, 7], [4, 5, 6, 7]][stage];
+  const labels = ['x₁', 'x₂', 'h₁', 'h₂', 'o₁', 'o₂'];
+  const numbers = [...input.map(minus), ...base.h.map(value => fmt(value, 2)), ...base.o.map(value => fmt(value, 2))];
+  const lines = [], weights = [];
+  edges.forEach(([from, to], index) => {
+    const [x, y] = points[from], [u, v] = points[to];
+    const active = focus.includes(index);
+    const f = [.26, .28, .72, .74][index % 4];
+    const dy = [-10, 16, -8, -10][index % 4];
+    lines.push('<line x1="' + x + '" y1="' + y + '" x2="' + u + '" y2="' + v +
+      '" stroke="' + (active ? (mode === 'path' ? 'var(--grad)' : 'var(--forward)') : 'var(--line)') +
+      '" stroke-width="' + (active ? 3.5 : 1.5) + '"/>');
+    weights.push('<text data-weight="' + (index + 1) + '" x="' + (x + (u - x) * f) +
+      '" y="' + (y + (v - y) * f + dy) + '" text-anchor="middle" fill="var(--weight)" font-size="15"' +
+      ' style="paint-order:stroke;stroke:var(--paper);stroke-width:5px">' + wName(index) + '=' + minus(weight[index]) + '</text>');
+  });
+  const nodes = points.map(([x, y], i) => {
+    const show = mode === 'path' || i < 2 || (i < 4 && stage >= 1) || stage >= 2;
+    const color = i < 2 ? 'var(--input)' : 'var(--forward)';
+    const bg = i < 2 ? 'var(--input-bg)' : 'var(--forward-bg)';
+    return '<g fill="' + color + '" text-anchor="middle"><circle cx="' + x + '" cy="' + y +
+      '" r="23" fill="' + bg + '" stroke="' + color + '"/><text x="' + x + '" y="' + (y + 6) +
+      '" font-size="20">' + labels[i] + '</text><text x="' + x + '" y="' + (y + 46) +
+      '" font-size="16">' + (show ? numbers[i] : '待计算') + '</text></g>';
+  });
+  return '<svg viewBox="0 0 510 235" role="img" aria-label="两输入、两隐藏、两输出网络。八条连线标出权重，当前路径加粗。">' +
+    '<title>2→2→2 网络</title>' + [...lines, ...weights, ...nodes].join('') + '</svg>';
+}
+
+function thresholdLab() {
+  const {a, b, threshold} = state;
+  const sum = a + b;
+  return controls(button('输入 x₁ = ' + a, 'a', 1 - a, !!a), button('输入 x₂ = ' + b, 'b', 1 - b, !!b),
+    button('阈值 θ = ' + threshold, 'threshold', 3 - threshold)) +
+    flow(node('输入 x₁、x₂', a + '，' + b, 'input'), node('边权重', '1、1', 'weight'),
+      node('加权和', sum), node('输出', Number(sum >= threshold))) +
+    result(threshold === 2 ? '阈值 2 实现 AND。两个输入都为 1，输出才是 1。' : '阈值 1 实现 OR。至少一个输入为 1，输出就是 1。');
+}
+
+function xorLab() {
+  const x = Math.floor(state.xor / 2), y = state.xor % 2;
+  return switcher(['(0,0)', '(0,1)', '(1,0)', '(1,1)'], 'xor') +
+    flow(node('两项输入', x + '，' + y, 'input'),
+      node('两个 ReLU 隐藏单元', Math.max(0, x - y) + '，' + Math.max(0, y - x)),
+      node('相加得到 XOR', Math.abs(x - y))) +
+    formula('h₁=max(0,x₁−x₂)　　h₂=max(0,x₂−x₁)');
+}
+
+function activationLab() {
+  const z = state.z, a = sigmoid(z), b = Math.tanh(z);
+  return switcher(['z = −2', 'z = 0', 'z = 2'], 'z', [-2, 0, 2]) +
+    table(['激活', '送往下一层的值', '局部斜率'], [
+      ['Sigmoid', fmt(a), fmt(a * (1 - a))],
+      ['Tanh', fmt(b), fmt(1 - b * b)],
+      ['ReLU', Math.max(0, z), z === 0 ? '零点不可导，计算时常取 0' : Number(z > 0)]
+    ]);
+}
+
+function predictionLab() {
+  const x = state.x, stage = state.layer;
+  const hiddenSum = [.4 * x + .3, .3];
+  const [h1, h2] = hiddenSum.map(value => Math.max(0, value));
+  const z = [h1 + h2 + .99, 2 * h1 - h2 + .40, -h1 + h2 + .20];
+  const p = softmax(z);
+  const choice = classDigits[p.indexOf(Math.max(...p))];
+  const trace = [node('输入 x₁、x₂', '(' + x + ', 0.3)', 'input'),
+    node('隐藏加权和', tuple(hiddenSum, 2)), node('ReLU 输出 h₁、h₂', tuple([h1, h2], 2)),
+    node('类别分数 z₁、z₂、z₃', tuple(z, 2)), node('预测数字', choice)];
+  return switcher(['x₁ = 0.5', 'x₁ = 0.9'], 'x', [.5, .9]) +
+    switcher(['输入', '加权和', '激活', '类别分数', 'Softmax 概率'], 'layer') +
+    flow(...trace.slice(0, stage + 1)) + [
+      caption('横笔、斜笔是这个微型分类器的两个输入特征。'),
+      formula('u₁=0.4x₁+x₂　　u₂=0x₁+x₂'),
+      formula('h₁=max(0,u₁)　　h₂=max(0,u₂)'),
+      formula('z₁=h₁+h₂+0.99　　z₂=2h₁−h₂+0.40　　z₃=−h₁+h₂+0.20'),
+      bars(p)
+    ][stage];
+}
+
+function lossLab() {
+  const choices = switcher(['正确答案 51%', '99%', '10%', '1%', '三次预测的 MSE'], 'loss');
+  if (state.loss === 4) {
+    return choices + flow(node('预测减实测', '−1，0，1'), node('各自平方', '1，0，1'), node('均方误差', '2/3', 'grad')) +
+      formula('L=[(−1)²+0²+1²]/3=2/3') + caption('平方让正负误差都计入损失，平均让多次预测用同一尺度比较。');
+  }
+  const p1 = [.51, .99, .10, .01][state.loss];
+  return choices + flow(node('正确类别', '第一类', 'input'), node('分给正确答案的概率 p₁', fmt(p1, 2)),
+    node('交叉熵 −ln p₁', fmt(-Math.log(p1)), 'grad')) +
+    caption('多分类交叉熵示例使用自然对数（真实标签为第一类）。真类概率每缩小十倍，损失增加 ln 10 ≈ 2.303。');
+}
+
+function classificationGradLab() {
+  const baseline = [[.34, .46, .20], [.10, .70, .20]][state.forecast];
+  const grad = [baseline[0] - 1, baseline[1], baseline[2]];
+  const z = baseline.map(Math.log);
+  z[0] += state.delta * .01;
+  const p = softmax(z);
+  const cases = switcher(['原例 · 34% 把握', '自信猜错 · 10% 把握'], 'forecast');
+  const tabs = switcher(['对概率 p 求导', '对分数 z 求导'], 'grad');
+  if (!state.grad) return cases + tabs + formula('∂L/∂p₁=−1/' + fmt(baseline[0],2) + '，∂L/∂p₂=0，∂L/∂p₃=0') +
+    caption('标签是 (1, 0, 0)，所以交叉熵只剩 L=−ln p₁。这里直接看损失对概率输入的变化率。');
+  const change = Math.log(baseline[0] / p[0]);
+  return cases + tabs + formula('微调前 ∂L/∂zᵢ = pᵢ−yᵢ = ' + tuple(grad, 2)) +
+    controls(button(state.delta ? '恢复初始分数' : '把 z₁ 增加 0.01', 'delta', 1 - state.delta)) +
+    bars(p) + result('当前交叉熵 ' + fmt(-Math.log(p[0]), 5) +
+      (state.delta ? '　 一阶估计 ' + fmt(grad[0] * .01, 5) + '　实际变化 ' + fmt(change, 5) : '')) +
+    (state.forecast ? caption('数字 1 和 7 的梯度分别变为 −0.90、+0.70，绝对值更大，这两路回传的修正信号也更强。') : '');
+}
+
+function forwardLab() {
+  const stage = state.forward;
+  return switcher(['输入与目标', '求隐藏值', '求输出', '计算损失'], 'forward') +
+    figure(netDrawing('forward', stage), [
+      formula('x = (1, 0.5)　 y = (0.75, 0.25)') + caption('x 是输入，y 是这一样本提供的两个目标。'),
+      formula('h₁=σ(1×1−2×0.5)=0.5') + formula('h₂=σ(−1×1+2×0.5)=0.5'),
+      formula('o₁=σ(0.5−0.5)=0.5') + formula('o₂=σ(−0.5+0.5)=0.5'),
+      formula('L = [(0.5−0.75)² + (0.5−0.25)²]/2') + result('初始损失 = ' + fmt(base.loss))
+    ][stage]);
+}
+
+function pathsLab() {
+  const modes = switcher(['两输出网络', '三输出扩展'], 'three');
+  if (state.three) {
+    return modes + formula('∂L/∂oⱼ=(1/3)·2(oⱼ−yⱼ)=(2/3)(oⱼ−yⱼ)') +
+      formula('δⱼ=(2/3)(oⱼ−yⱼ)oⱼ(1−oⱼ)') +
+      table(['支路', '对应权重', 'δⱼ', '对 w₁ 的贡献'], [
+        ['第一个输出', 'w₇=1', '−1/12', '−1/48'],
+        ['第二个输出', 'w₈=−1', '+1/12', '−1/48'],
+        ['第三个输出', 'w₉=1', '+1/12', '+1/48']
+      ]) + formula('∂L/∂w₁=(w₇δ₁+w₈δ₂+w₉δ₃)·h₁(1−h₁)·x₁=−1/48');
+  }
+  const stage = state.path;
+  const scale = base.h[0] * (1 - base.h[0]) * input[0];
+  return modes + switcher(['单边 w₅', 'w₁ 经 o₁', 'w₁ 经 o₂', '合并 w₁ 两路'], 'path') +
+    figure(netDrawing('path', stage), [
+      formula('∂L/∂w₅=h₁δ₁=−1/32') + caption('δ₁=(o₁−y₁)o₁(1−o₁)=−1/16。'),
+      formula('w₅δ₁ · h₁(1−h₁) · x₁ = −1/64') + caption('路径一的贡献约为 ' + fmt(base.paths[0] * scale, 5) + '。'),
+      formula('w₆δ₂ · h₁(1−h₁) · x₁ = −1/64') + caption('路径二也约为 ' + fmt(base.paths[1] * scale, 5) + '。w₆ 的负号把这路影响变成负值。'),
+      formula('∂L/∂w₁ = (w₅δ₁ + w₆δ₂) · h₁(1−h₁) · x₁') + result('两路相加　−1/64 − 1/64 = −1/32')
+    ][stage]);
+}
+
+function updateLab() {
+  const next = weight.map((value, i) => value - state.eta * base.gradient[i]);
+  const loss = state.updated ? network(next).loss : base.loss;
+  const rows = [
+    ['更新前权重', ...weight.map(minus)],
+    ['同一轮的梯度', ...base.gradient.map(value => fmt(value, 5))],
+    ['当前权重', ...(state.updated ? next : weight).map(value => fmt(value, 5))]
+  ];
+  return switcher(['η = 0', 'η = 0.5', 'η = 1'], 'eta', [0, .5, 1]) +
+    controls(button(state.updated ? '恢复更新前权重' : '执行一次同步更新', 'updated', 1 - state.updated)) +
+    flow(node('更新前损失', fmt(base.loss, 5), 'grad'), node(state.updated ? '重新前传的损失' : '当前损失', fmt(loss, 5), 'grad')) +
+    '<div class="table-wrap">' + table(['连接', ...weight.map((_, i) => wName(i))], rows, 'weight-table') + '</div>' +
+    caption('输入仍为 (1, 0.5)，目标仍为 (0.75, 0.25)。');
+}
+
+function validationLab() {
+  const a = .6 + 2 * state.lambda, b = .6 + 10 * state.lambda;
+  return '<div class="duo"><div><h3>留出集对比</h3>' +
+    table(['候选模型', '训练集正确数', '验证集正确数'], [
+      ['第 5 轮', '90 / 100', state.valid ? '17 / 20' : '待揭晓'],
+      ['第 20 轮', '99 / 100', state.valid ? '14 / 20' : '待揭晓']
+    ]) + controls(button(state.valid ? '遮住验证成绩' : '揭开验证成绩', 'valid', 1 - state.valid)) +
+    caption(state.valid ? '按这份留出集成绩，第 5 轮更好。' : '先只看训练成绩，猜哪组在留出集上更好。') +
+    '<p class="note">真实 0–80 轮训练记录：第 48 轮验证损失最低（0.0526）。继续训练到第 80 轮，训练损失继续降到 0.0030，验证损失却回升到 0.0567（过拟合信号）。</p>' +
+    '</div><div><h3>L2 权重约束</h3>' + formula('R(W)=λ∑wᵢ²') +
+    switcher(['λ = 0', 'λ = 0.1', 'λ = 0.2'], 'lambda', [0, .1, .2]) +
+    table(['候选模型', '平均数据损失', '含 L2 的总代价'], [['A · 权重平方和 2','0.60',fmt(a, 2)], ['B · 权重平方和 10','0.60',fmt(b, 2)]]) +
+    caption('L2 给较大的权重增加代价，可以缓解过拟合。仍要用未参与训练的验证集检验效果。') + '</div></div>';
+}
+
+const transferExamples = [
+  ['图像', '提取局部特征，再预测物体类别和位置', '用标注框与类别训练', '在留出图像检查分类、定位与漏检'],
+  ['源语言句子', '编码上下文，再逐词生成译文', '用配对译文监督目标词预测', '在未见过的句子上检查意思和通顺度'],
+  ['已给出的文本前缀', '由上下文得到下一个词的条件概率', '用真实后续词训练，生成时反复采样', '检查未见文本上的预测和生成质量']
+];
+
+function transferLab() {
+  return switcher(['物体检测', '机器翻译', '文本生成'], 'task') + (state.task < 0 ?
+    result('先选任务。试着说出这个任务的输入、做法、学习目标和检验方法。') :
+    table(['环节', '本任务中的内容'], ['输入', '结构与表示', '学习目标', '检验'].map((value, i) => [value, transferExamples[state.task][i]])));
+}
+
+function mapLab() {
+  const steps = [
+    ['表示', '把原始数据编码成数字特征。', '得到可计算的输入特征。', '样本本身和编码规则。'],
+    ['预测', '沿网络前向计算分数、概率或连续值。', '随输入得到各层激活和预测。', '本次计算用的权重和偏置。'],
+    ['目标', '用损失函数比较预测和真实标签。', '算出当前的损失值。', '当前预测、真实标签和损失函数。'],
+    ['求导', '沿路乘局部导数，汇合处加路径贡献。', '算出各参数的梯度。', '本轮的样本、标签和参数。'],
+    ['更新', '用学习率和同一轮梯度同步更新参数。', '权重和偏置。', '本次更新用的样本和梯度。'],
+    ['验证', '用未参与训练的样本独立评估。', '在留出样本上算损失或正确率。', '评估期间的模型参数。']
+  ];
+  const [name, role, moves, fixed] = steps[state.map];
+  return '<div class="review-map" role="group" aria-label="六站流程">' +
+    '<strong class="map-phase forward">前向推理</strong><strong class="map-phase training">损失与反向训练</strong><strong class="map-phase validation">留出集独立评估</strong>' +
+    steps.map(([label], i) => '<div class="map-step ' + ['input','forward','grad','grad','weight','validation'][i] + '">' +
+      button('①②③④⑤⑥'[i] + ' ' + label, 'map', i, state.map === i) + '</div>').join('<span class="arrow" aria-hidden="true">→</span>') +
+    '</div><section class="note" aria-live="polite"><h3>' + name + '</h3><p>' + role +
+    '</p><div class="duo"><p><strong>发生变化　</strong>' + moves + '</p><p><strong>保持不变　</strong>' + fixed + '</p></div></section>';
+}
+
+const labs = [thresholdLab, xorLab, activationLab, predictionLab, lossLab, classificationGradLab,
+  forwardLab, pathsLab, updateLab, validationLab, transferLab, mapLab];
+let step = 0;
+
+function drawLab() {
+  $('lab').innerHTML = labs[step]();
+}
+
+function go(index, moveFocus = false) {
+  step = Math.max(0, Math.min(lessons.length - 1, index));
+  const [title, tag, intro, detail, pages] = lessons[step];
+  $('title').textContent = title;
+  $('tag').textContent = '第 ' + (step + 1) + ' 步 / ' + lessons.length + ' · ' + tag;
+  $('intro').textContent = intro;
+  $('detail').textContent = detail;
+  $('pages').textContent = '课程页码 ' + pages;
+  $('deeper').open = false;
+  $('jump').value = step;
+  $('back').disabled = step === 0;
+  $('next').textContent = step === lessons.length - 1 ? '回到起点 ↺' : '下一步 →';
+  document.querySelectorAll('#chapters button').forEach((element, i) => {
+    const active = step >= chapters[i][1] && step < (chapters[i + 1]?.[1] ?? lessons.length);
+    if (active) element.setAttribute('aria-current', 'step');
+    else element.removeAttribute('aria-current');
+  });
+  drawLab();
+  if (moveFocus) $('title').focus({preventScroll: true});
+}
+
+$('chapters').innerHTML = chapters.map(([label, start]) =>
+  '<button type="button" data-start="' + start + '">' + label + '</button>').join('');
+$('chapters').onclick = event => {
+  const selected = event.target.closest('[data-start]');
+  if (selected) go(Number(selected.dataset.start), true);
+};
+$('jump').innerHTML = lessons.map((lesson, i) =>
+  '<option value="' + i + '">' + (i + 1) + ' / ' + lessons.length + ' · ' + lesson[1] + '</option>').join('');
+$('jump').onchange = event => go(Number(event.target.value));
+$('back').onclick = () => go(step - 1, true);
+$('next').onclick = () => go((step + 1) % lessons.length, true);
+$('lab').onclick = event => {
+  const selected = event.target.closest('[data-key]');
+  if (!selected) return;
+  const {key, value} = selected.dataset;
+  state[key] = Number(value);
+  if (key === 'eta') state.updated = 0;
+  if (key === 'forecast') state.delta = 0;
+  drawLab();
+  const replacements = Array.from($('lab').querySelectorAll('button')).filter(element => element.dataset.key === key);
+  (replacements.find(element => element.dataset.value === value) ?? replacements[0])?.focus({preventScroll: true});
+};
+
+for (const [number, title, note] of notes) {
+  const block = document.createElement('details');
+  const summary = document.createElement('summary');
+  const paragraph = document.createElement('p');
+  summary.textContent = number + '　' + title;
+  paragraph.textContent = note;
+  block.append(summary, paragraph);
+  $('notes').append(block);
+}
+$('catalog').onclick = () => $('index').showModal();
+$('closeIndex').onclick = () => $('index').close();
+document.addEventListener('keydown', event => {
+  if ($('index').open || event.target.closest('select,input') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    event.preventDefault();
+    go(step + (event.key === 'ArrowRight' ? 1 : -1), true);
+  }
+});
+go(0);
+  </script>
+</body>
+</html>
